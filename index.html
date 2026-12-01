@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutual NDA Creator — Common Paper v1.0</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-title-row">
+        <h1>Mutual NDA Creator</h1>
+        <span class="badge">Common Paper v1.0</span>
+      </div>
+      <p class="brand-subtitle">Fill in the Cover Page details to generate and download your Mutual Non-Disclosure Agreement.</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" id="btn-reset" class="btn btn-ghost" title="Reset form to defaults">Reset</button>
+      <button type="button" id="btn-download-md" class="btn btn-secondary">Download .md</button>
+      <button type="button" id="btn-download-html" class="btn btn-secondary">Download .html</button>
+      <button type="button" id="btn-print" class="btn btn-primary">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="form-pane" aria-label="Mutual NDA Form">
+      <form id="nda-form" novalidate>
+        <fieldset class="form-section">
+          <legend>1. Agreement Terms</legend>
+
+          <div class="field">
+            <label for="purpose">Purpose <span class="hint">How Confidential Information may be used</span></label>
+            <textarea id="purpose" name="purpose" rows="2" placeholder="Evaluating whether to enter into a business relationship with the other party."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="effectiveDate">Effective Date</label>
+            <input type="date" id="effectiveDate" name="effectiveDate" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">MNDA Term <span class="hint">Length of this MNDA</span></span>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="mndaTermType" value="expires" checked />
+                <span>Expires after</span>
+                <input type="number" id="mndaTermYears" name="mndaTermYears" min="1" max="99" value="1" class="inline-number" aria-label="MNDA Term years" />
+                <span>year(s) from Effective Date</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="mndaTermType" value="perpetual" />
+                <span>Continues until terminated in accordance with the terms of the MNDA</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Term of Confidentiality <span class="hint">How long Confidential Information is protected</span></span>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="confidentialityTermType" value="years" checked />
+                <span>Protects for</span>
+                <input type="number" id="confidentialityTermYears" name="confidentialityTermYears" min="1" max="99" value="1" class="inline-number" aria-label="Confidentiality Term years" />
+                <span>year(s) from Effective Date (trade secrets until no longer protected)</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="confidentialityTermType" value="perpetuity" />
+                <span>In perpetuity</span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>2. Governing Law &amp; Modifications</legend>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="governingLaw">Governing Law <span class="hint">State</span></label>
+              <input type="text" id="governingLaw" name="governingLaw" placeholder="e.g., Delaware" />
+            </div>
+
+            <div class="field">
+              <label for="jurisdiction">Jurisdiction <span class="hint">City/county &amp; state</span></label>
+              <input type="text" id="jurisdiction" name="jurisdiction" placeholder="e.g., courts located in New Castle, DE" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="modifications">MNDA Modifications <span class="hint">Optional changes to Standard Terms</span></label>
+            <textarea id="modifications" name="modifications" rows="2" placeholder="Leave blank for no modifications"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>3. Party 1 Details</legend>
+          <div class="field-row">
+            <div class="field">
+              <label for="p1-company">Company</label>
+              <input type="text" id="p1-company" name="p1.company" placeholder="e.g., Acme Corp" />
+            </div>
+            <div class="field">
+              <label for="p1-printName">Print Name</label>
+              <input type="text" id="p1-printName" name="p1.printName" placeholder="e.g., Alice Smith" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="p1-title">Title</label>
+              <input type="text" id="p1-title" name="p1.title" placeholder="e.g., CEO" />
+            </div>
+            <div class="field">
+              <label for="p1-date">Signing Date</label>
+              <input type="date" id="p1-date" name="p1.date" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="p1-noticeAddress">Notice Address <span class="hint">Email or postal address</span></label>
+            <input type="text" id="p1-noticeAddress" name="p1.noticeAddress" placeholder="e.g., legal@acme.com" />
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>4. Party 2 Details</legend>
+          <div class="field-row">
+            <div class="field">
+              <label for="p2-company">Company</label>
+              <input type="text" id="p2-company" name="p2.company" placeholder="e.g., Beta Inc." />
+            </div>
+            <div class="field">
+              <label for="p2-printName">Print Name</label>
+              <input type="text" id="p2-printName" name="p2.printName" placeholder="e.g., Bob Jones" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="p2-title">Title</label>
+              <input type="text" id="p2-title" name="p2.title" placeholder="e.g., CTO" />
+            </div>
+            <div class="field">
+              <label for="p2-date">Signing Date</label>
+              <input type="date" id="p2-date" name="p2.date" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="p2-noticeAddress">Notice Address <span class="hint">Email or postal address</span></label>
+            <input type="text" id="p2-noticeAddress" name="p2.noticeAddress" placeholder="e.g., legal@beta.io" />
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section class="preview-pane" aria-label="Live Mutual NDA Preview">
+      <div class="preview-toolbar">
+        <span class="preview-label">Live Document Preview</span>
+        <span id="completion-status" class="completion-status"></span>
+      </div>
+      <div id="preview-container" class="preview-paper">
+        Loading Mutual NDA template...
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

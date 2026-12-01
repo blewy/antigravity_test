@@ -1,0 +1,11 @@
+{
+  "name": "mutual-nda-creator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Web application prototype to create, preview, and download a Common Paper Mutual NDA.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}
