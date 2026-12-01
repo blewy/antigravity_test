@@ -1,6 +1,6 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, resolve, normalize } from "node:path";
+import { extname, resolve, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT_DIR = resolve(fileURLToPath(new URL(".", import.meta.url)));
@@ -19,7 +19,10 @@ const server = http.createServer(async (req, res) => {
   const relPath = rawPath === "/" ? "index.html" : rawPath.replace(/^\/+/, "");
   const safePath = normalize(resolve(ROOT_DIR, relPath));
 
-  if (!safePath.startsWith(ROOT_DIR)) {
+  const isInsideRoot = safePath === ROOT_DIR || safePath.startsWith(ROOT_DIR + sep);
+  const hasHiddenSegment = relPath.split("/").some((segment) => segment.startsWith("."));
+
+  if (!isInsideRoot || hasHiddenSegment) {
     res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Forbidden");
     return;

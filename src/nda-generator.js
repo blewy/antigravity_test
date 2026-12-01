@@ -75,48 +75,54 @@ function formatYears(rawYears) {
 }
 
 export function getMndaTermSummary(data) {
-  if (data.mndaTermType === "perpetual") {
+  const safeData = data || {};
+  if (safeData.mndaTermType === "perpetual") {
     return "until terminated in accordance with the terms of the MNDA";
   }
-  return `${formatYears(data.mndaTermYears)} from Effective Date`;
+  return `${formatYears(safeData.mndaTermYears)} from Effective Date`;
 }
 
 export function getConfidentialityTermSummary(data) {
-  if (data.confidentialityTermType === "perpetuity") {
+  const safeData = data || {};
+  if (safeData.confidentialityTermType === "perpetuity") {
     return "in perpetuity";
   }
-  return `${formatYears(data.confidentialityTermYears)} from Effective Date (and for trade secrets, until no longer a trade secret under applicable laws)`;
+  return `${formatYears(safeData.confidentialityTermYears)} from Effective Date (and for trade secrets, until no longer a trade secret under applicable laws)`;
 }
 
 function valOrPlaceholder(value, placeholder) {
-  const trimmed = (value || "").trim();
+  const trimmed = String(value ?? "").trim();
   return trimmed.length > 0 ? trimmed : placeholder;
 }
 
 function escapeMarkdownCell(value) {
-  return (value || "").trim().replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  return String(value ?? "")
+    .trim()
+    .replace(/\|/g, "\\|")
+    .replace(/\r?\n/g, " ");
 }
 
 export function renderCoverPageMarkdown(data) {
-  const purpose = valOrPlaceholder(data.purpose, DEFAULT_PURPOSE);
-  const effectiveDate = formatDisplayDate(data.effectiveDate);
-  const mndaExpiresChecked = data.mndaTermType !== "perpetual" ? "x" : " ";
-  const mndaPerpetualChecked = data.mndaTermType === "perpetual" ? "x" : " ";
-  const mndaYears = formatYears(data.mndaTermYears);
+  const safeData = data || {};
+  const purpose = valOrPlaceholder(safeData.purpose, DEFAULT_PURPOSE);
+  const effectiveDate = formatDisplayDate(safeData.effectiveDate);
+  const mndaExpiresChecked = safeData.mndaTermType !== "perpetual" ? "x" : " ";
+  const mndaPerpetualChecked = safeData.mndaTermType === "perpetual" ? "x" : " ";
+  const mndaYears = formatYears(safeData.mndaTermYears);
 
-  const confYearsChecked = data.confidentialityTermType !== "perpetuity" ? "x" : " ";
-  const confPerpChecked = data.confidentialityTermType === "perpetuity" ? "x" : " ";
-  const confYears = formatYears(data.confidentialityTermYears);
+  const confYearsChecked = safeData.confidentialityTermType !== "perpetuity" ? "x" : " ";
+  const confPerpChecked = safeData.confidentialityTermType === "perpetuity" ? "x" : " ";
+  const confYears = formatYears(safeData.confidentialityTermYears);
 
-  const governingLaw = valOrPlaceholder(data.governingLaw, "[Fill in state]");
+  const governingLaw = valOrPlaceholder(safeData.governingLaw, "[Fill in state]");
   const jurisdiction = valOrPlaceholder(
-    data.jurisdiction,
+    safeData.jurisdiction,
     '[Fill in city or county and state, i.e. "courts located in New Castle, DE"]'
   );
-  const modifications = (data.modifications || "").trim() || "None.";
+  const modifications = String(safeData.modifications ?? "").trim() || "None.";
 
-  const p1 = data.party1 || {};
-  const p2 = data.party2 || {};
+  const p1 = safeData.party1 || {};
+  const p2 = safeData.party2 || {};
 
   const p1Date = p1.date ? formatDisplayDate(p1.date) : "";
   const p2Date = p2.date ? formatDisplayDate(p2.date) : "";
@@ -170,19 +176,20 @@ export function renderCoverPageMarkdown(data) {
 }
 
 function getLinkSubstitutions(data) {
+  const safeData = data || {};
   return {
-    Purpose: valOrPlaceholder(data.purpose, DEFAULT_PURPOSE),
-    "Effective Date": formatDisplayDate(data.effectiveDate),
-    "MNDA Term": getMndaTermSummary(data),
-    "Term of Confidentiality": getConfidentialityTermSummary(data),
-    "Governing Law": valOrPlaceholder(data.governingLaw, "[Governing Law]"),
-    Jurisdiction: valOrPlaceholder(data.jurisdiction, "[Jurisdiction]"),
+    Purpose: valOrPlaceholder(safeData.purpose, DEFAULT_PURPOSE),
+    "Effective Date": formatDisplayDate(safeData.effectiveDate),
+    "MNDA Term": getMndaTermSummary(safeData),
+    "Term of Confidentiality": getConfidentialityTermSummary(safeData),
+    "Governing Law": valOrPlaceholder(safeData.governingLaw, "[Governing Law]"),
+    Jurisdiction: valOrPlaceholder(safeData.jurisdiction, "[Jurisdiction]"),
   };
 }
 
 export function renderStandardTermsMarkdown(data, standardTermsTemplate) {
   const subs = getLinkSubstitutions(data);
-  return standardTermsTemplate.replace(
+  return String(standardTermsTemplate ?? "").replace(
     /<span class="coverpage_link">([^<]+)<\/span>/g,
     (_, key) => subs[key] || key
   );
@@ -231,7 +238,7 @@ function renderStandardTermsHtml(data, standardTermsTemplate) {
     );
 
     // Replace coverpage_link tokens with styled spans
-    formatted = formatted.replace(/__COVERPAGE_LINK__([^_]+)__END__/g, (_, key) => {
+    formatted = formatted.replace(/__COVERPAGE_LINK__(.*?)__END__/g, (_, key) => {
       const val = subs[key] || key;
       const isPlaceholder = val.startsWith("[") && val.endsWith("]");
       const cls = isPlaceholder
@@ -251,23 +258,24 @@ function renderStandardTermsHtml(data, standardTermsTemplate) {
 }
 
 export function renderDocumentHtml(data, standardTermsTemplate) {
-  const purposeTrimmed = (data.purpose || "").trim();
+  const safeData = data || {};
+  const purposeTrimmed = String(safeData.purpose ?? "").trim();
   const purposeFilled = purposeTrimmed.length > 0;
-  const effectiveDateFormatted = formatDisplayDate(data.effectiveDate);
-  const effectiveDateFilled = Boolean((data.effectiveDate || "").trim());
+  const effectiveDateFormatted = formatDisplayDate(safeData.effectiveDate);
+  const effectiveDateFilled = Boolean(String(safeData.effectiveDate ?? "").trim());
 
-  const mndaExpiresChecked = data.mndaTermType !== "perpetual";
-  const mndaYears = formatYears(data.mndaTermYears);
+  const mndaExpiresChecked = safeData.mndaTermType !== "perpetual";
+  const mndaYears = formatYears(safeData.mndaTermYears);
 
-  const confYearsChecked = data.confidentialityTermType !== "perpetuity";
-  const confYears = formatYears(data.confidentialityTermYears);
+  const confYearsChecked = safeData.confidentialityTermType !== "perpetuity";
+  const confYears = formatYears(safeData.confidentialityTermYears);
 
-  const govLawTrimmed = (data.governingLaw || "").trim();
-  const jurisTrimmed = (data.jurisdiction || "").trim();
-  const modsTrimmed = (data.modifications || "").trim();
+  const govLawTrimmed = String(safeData.governingLaw ?? "").trim();
+  const jurisTrimmed = String(safeData.jurisdiction ?? "").trim();
+  const modsTrimmed = String(safeData.modifications ?? "").trim();
 
-  const p1 = data.party1 || {};
-  const p2 = data.party2 || {};
+  const p1 = safeData.party1 || {};
+  const p2 = safeData.party2 || {};
 
   const p1Date = p1.date ? formatDisplayDate(p1.date) : "";
   const p2Date = p2.date ? formatDisplayDate(p2.date) : "";
@@ -447,10 +455,12 @@ export function buildStandaloneHtmlDocument(data, standardTermsTemplate) {
 
 export function sanitizeFilename(company1, company2, extension) {
   const clean = (s) =>
-    (s || "")
+    String(s ?? "")
       .trim()
       .replace(/[^a-zA-Z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40)
+      .replace(/-+$/, "");
   const c1 = clean(company1);
   const c2 = clean(company2);
   const parts = ["Mutual-NDA", c1, c2].filter(Boolean);

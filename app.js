@@ -114,7 +114,14 @@ function updateCompletionStatus() {
   completionStatus.textContent = `${filledCount} of ${requiredFields.length} key fields filled`;
 }
 
+function updateTermInputStates() {
+  form.elements.mndaTermYears.disabled = state.mndaTermType === "perpetual";
+  form.elements.confidentialityTermYears.disabled =
+    state.confidentialityTermType === "perpetuity";
+}
+
 function renderPreview() {
+  updateTermInputStates();
   previewContainer.innerHTML = renderDocumentHtml(state, standardTermsTemplate);
   updateCompletionStatus();
 }

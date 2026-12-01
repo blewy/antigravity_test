@@ -180,3 +180,78 @@ test("term summaries format singular/plural and perpetual options", () => {
     "in perpetuity"
   );
 });
+
+test("handles null, undefined, and empty object inputs gracefully", () => {
+  assert.equal(escapeHtml(null), "");
+  assert.equal(escapeHtml(undefined), "");
+  assert.equal(getMndaTermSummary(null), "1 year from Effective Date");
+  assert.equal(
+    getConfidentialityTermSummary(undefined),
+    "1 year from Effective Date (and for trade secrets, until no longer a trade secret under applicable laws)"
+  );
+
+  const md = renderCoverPageMarkdown(null);
+  assert.ok(md.includes(DEFAULT_PURPOSE));
+  assert.ok(md.includes("[Fill in state]"));
+
+  const html = renderDocumentHtml(undefined, standardTermsTemplate);
+  assert.ok(html.includes("Mutual Non-Disclosure Agreement"));
+  assert.ok(html.includes("Standard Terms"));
+});
+
+test("invalid, zero, or negative years fall back to 1 year", () => {
+  for (const badYears of ["0", "-2", "abc", "", null, undefined]) {
+    assert.equal(
+      getMndaTermSummary({ mndaTermType: "expires", mndaTermYears: badYears }),
+      "1 year from Effective Date"
+    );
+  }
+});
+
+test("escapes pipes and newlines in Markdown signature table cells", () => {
+  const data = {
+    ...createDefaultNdaData(),
+    party1: {
+      company: "Acme | Holdings\nLLC",
+      printName: "Alice\r\nSmith",
+      title: "VP | Legal",
+      noticeAddress: "legal@acme.com",
+      date: "2026-12-01",
+    },
+  };
+  const md = renderCoverPageMarkdown(data);
+  assert.ok(md.includes("| Company | Acme \\| Holdings LLC |  |"));
+  assert.ok(md.includes("| Print Name | Alice Smith |  |"));
+  assert.ok(md.includes("| Title | VP \\| Legal |  |"));
+});
+
+test("preserves dollar replacement patterns ($&, $$, $1) in user inputs", () => {
+  const data = {
+    ...createDefaultNdaData(),
+    purpose: "Evaluating $100M $$deal$$ & $& partnership",
+    governingLaw: "State $1",
+  };
+  const termsMd = renderStandardTermsMarkdown(data, standardTermsTemplate);
+  assert.ok(termsMd.includes("Evaluating $100M $$deal$$ & $& partnership"));
+  assert.ok(termsMd.includes("State of State $1"));
+
+  const html = renderDocumentHtml(data, standardTermsTemplate);
+  assert.ok(html.includes("Evaluating $100M $$deal$$ &amp; $&amp; partnership"));
+});
+
+test("escapes and formats multiline modifications in HTML", () => {
+  const data = {
+    ...createDefaultNdaData(),
+    modifications: "Line 1 <script>\nLine 2 & more",
+  };
+  const html = renderDocumentHtml(data, standardTermsTemplate);
+  assert.ok(!html.includes("<script>"));
+  assert.ok(html.includes("Line 1 &lt;script&gt;<br>Line 2 &amp; more"));
+});
+
+test("sanitizeFilename handles punctuation-only and very long company names", () => {
+  assert.equal(sanitizeFilename("!!!", "---", "md"), "Mutual-NDA.md");
+  const longName = "A".repeat(80);
+  const filename = sanitizeFilename(longName, "Beta", "html");
+  assert.equal(filename, `Mutual-NDA-${"A".repeat(40)}-Beta.html`);
+});
